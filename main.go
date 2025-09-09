@@ -16,10 +16,10 @@ func main() {
 	fileServer := http.StripPrefix("/app", http.FileServer(http.Dir(".")))
 
 	serveMux := http.NewServeMux()
-	serveMux.HandleFunc("/healthz", readinessHandler)
+	serveMux.HandleFunc("GET /api/healthz", readinessHandler)
 	serveMux.Handle("/app/", apiCfg.middlewareMetricsInc(fileServer))
-	serveMux.HandleFunc("/metrics", apiCfg.metricsHandler)
-	serveMux.HandleFunc("/reset", apiCfg.resetHandler)
+	serveMux.HandleFunc("GET /admin/metrics", apiCfg.metricsHandler)
+	serveMux.HandleFunc("POST /admin/reset", apiCfg.resetHandler)
 
 	s := http.Server{
 		Addr:    ":8080",
@@ -39,10 +39,10 @@ func readinessHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (cfg *apiConfig) metricsHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	hits := cfg.fileserverHits.Load()
-	hitsString := fmt.Sprintf("Hits: %v", hits)
+	hitsString := fmt.Sprintf("<html>\n<body>\n<h1>Welcome, Chirpy Admin</h1>\n<p>Chirpy has been visited %d times!</p>\n</body>\n</html>", hits)
 	w.Write([]byte(hitsString))
 }
 

@@ -60,6 +60,8 @@ func main() {
 	serveMux.HandleFunc("POST /api/users", apiCfg.newUserHandler)
 	serveMux.HandleFunc("POST /api/chirps", apiCfg.createChirpHandler)
 	serveMux.HandleFunc("GET /api/chirps", apiCfg.getAllChirpsHandler)
+	serveMux.HandleFunc("GET /api/chirps/{chirpID}", apiCfg.getChirpHandler)
+	serveMux.HandleFunc("POST /api/login", apiCfg.userLoginHandler)
 
 	s := http.Server{
 		Addr:    ":8080",

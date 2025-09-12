@@ -85,3 +85,20 @@ func (q *Queries) GetUserFromID(ctx context.Context, id uuid.UUID) (User, error)
 	)
 	return i, err
 }
+
+const updateEmailPassword = `-- name: UpdateEmailPassword :exec
+UPDATE users
+SET email = $2, hashed_password = $3, updated_at = NOW()
+WHERE id = $1
+`
+
+type UpdateEmailPasswordParams struct {
+	ID             uuid.UUID `json:"id"`
+	Email          string    `json:"email"`
+	HashedPassword string    `json:"hashed_password"`
+}
+
+func (q *Queries) UpdateEmailPassword(ctx context.Context, arg UpdateEmailPasswordParams) error {
+	_, err := q.db.ExecContext(ctx, updateEmailPassword, arg.ID, arg.Email, arg.HashedPassword)
+	return err
+}

@@ -18,19 +18,23 @@ type apiConfig struct {
 	fileserverHits atomic.Int32
 	dbQueries      *database.Queries
 	platform       string
+	secretKey      string
 }
 
 type User struct {
-	ID        uuid.UUID `json:"id"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-	Email     string    `json:"email"`
+	ID           uuid.UUID `json:"id"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
+	Email        string    `json:"email"`
+	Token        string    `json:"token,omitempty"`
+	RefreshToken string    `json:"refresh_token,omitempty"`
 }
 
 func main() {
 	godotenv.Load()
 	dbURL := os.Getenv("DB_URL")
 	platform := os.Getenv("PLATFORM")
+	secretKey := os.Getenv("SECRET_KEY")
 
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
@@ -49,6 +53,7 @@ func main() {
 	apiCfg := &apiConfig{
 		dbQueries: dbQueries,
 		platform:  platform,
+		secretKey: secretKey,
 	}
 	fileServer := http.StripPrefix("/app", http.FileServer(http.Dir(".")))
 
@@ -62,6 +67,9 @@ func main() {
 	serveMux.HandleFunc("GET /api/chirps", apiCfg.getAllChirpsHandler)
 	serveMux.HandleFunc("GET /api/chirps/{chirpID}", apiCfg.getChirpHandler)
 	serveMux.HandleFunc("POST /api/login", apiCfg.userLoginHandler)
+	serveMux.HandleFunc("POST /api/refresh", apiCfg.refreshRefreshTokenHandler)
+	serveMux.HandleFunc("POST /api/revoke", apiCfg.revokeRefreshTokenHandler)
+	serveMux.HandleFunc("PUT /api/users", apiCfg.userEmailPasswordUpdateHandler)
 
 	s := http.Server{
 		Addr:    ":8080",

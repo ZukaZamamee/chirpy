@@ -24,3 +24,13 @@ WHERE email = $1;
 UPDATE users
 SET email = $2, hashed_password = $3, updated_at = NOW()
 WHERE id = $1;
+
+-- name: ChirpyRedSubscribe :exec
+UPDATE users
+SET is_chirpy_red = true
+WHERE id = $1;
+
+-- name: ChirpyRedUnsubscribe :exec
+UPDATE users
+SET is_chirpy_red = false
+WHERE id = $1;

@@ -70,6 +70,7 @@ func main() {
 	serveMux.HandleFunc("POST /api/refresh", apiCfg.refreshRefreshTokenHandler)
 	serveMux.HandleFunc("POST /api/revoke", apiCfg.revokeRefreshTokenHandler)
 	serveMux.HandleFunc("PUT /api/users", apiCfg.userEmailPasswordUpdateHandler)
+	serveMux.HandleFunc("DELETE /api/chirps/{chirpID}", apiCfg.deleteChirpHandler)
 
 	s := http.Server{
 		Addr:    ":8080",

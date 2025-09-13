@@ -100,3 +100,18 @@ func MakeRefreshToken() (string, error) {
 
 	return refreshToken, nil
 }
+
+func GetAPIKey(headers http.Header) (string, error) {
+	rawToken := headers.Get("Authorization")
+	if strings.TrimSpace(rawToken) == "" {
+		return "", errors.New("authorization header missing")
+	}
+	if !strings.HasPrefix(rawToken, "ApiKey ") {
+		return "", errors.New("invalid authorization scheme")
+	}
+	apiKey := strings.TrimSpace(strings.TrimPrefix(rawToken, "ApiKey "))
+	if apiKey == "" {
+		return "", errors.New("apiKey missing")
+	}
+	return apiKey, nil
+}
